@@ -45,7 +45,6 @@ export function renderCollectorPageHtml() {
    </div>
    <div class="row">
     <button type="button" class="secondary kg-inline-icon" data-ui-icon-before="home" onclick="navigateAppRoute('student')">Student Portal</button>
-    <button type="button" class="secondary" onclick="navigateAppRoute('admin')">Admin Control</button>
     <button type="button" class="danger kg-inline-icon" data-ui-icon-before="logOut" onclick="lockWorkspace('collector')">Lock Workspace</button>
    </div>
   </div>

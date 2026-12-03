@@ -8,6 +8,8 @@ import { createConfiguredSupabaseClient } from "./config.js";
 import { createArenaController } from "./arena.js";
 import { APP_ROUTES, parseAppRoute, buildRoutePath } from "./router.js";
 import * as KGWorkspace from "./workspace-store.js";
+import { renderCollectorPageHtml } from "./pages/collectorPage.js";
+import { renderAdminPageHtml } from "./pages/adminPage.js";
 
 window.KGStudy = KGStudy;
 window.KGIcons = KGIcons;
@@ -578,15 +580,16 @@ function route(){
  if($('profileScreen'))$('profileScreen').classList.add('hidden');
  document.body.style.overflow='';
  syncSoundButton();
- document.querySelectorAll('[data-route-link]').forEach(link => {
-  link.classList.toggle('active', link.getAttribute('data-route-link') === currentRouteName);
- });
+ const mount = $('workspaceMount');
 
  if(currentRouteName === APP_ROUTES.COLLECTOR){
   $('authGate')?.classList.add('hidden');
   $('studentApp')?.classList.add('hidden');
-  $('adminApp')?.classList.add('hidden');
   $('whoChipBtn')?.classList.add('hidden');
+  if(mount){
+   if(!$('collectorApp'))mount.innerHTML = renderCollectorPageHtml();
+   mount.classList.remove('hidden');
+  }
   $('collectorApp')?.classList.remove('hidden');
   mountStaticIcons();
   openWorkspaceGate('collector');
@@ -596,15 +599,21 @@ function route(){
  if(currentRouteName === APP_ROUTES.ADMIN){
   $('authGate')?.classList.add('hidden');
   $('studentApp')?.classList.add('hidden');
-  $('collectorApp')?.classList.add('hidden');
   $('whoChipBtn')?.classList.add('hidden');
+  if(mount){
+   if(!$('adminApp'))mount.innerHTML = renderAdminPageHtml();
+   mount.classList.remove('hidden');
+  }
   $('adminApp')?.classList.remove('hidden');
   mountStaticIcons();
   openWorkspaceGate('admin');
   return;
  }
 
- ['collectorApp','adminApp'].forEach(x=>$(x)?.classList.add('hidden'));
+ if(mount){
+  mount.innerHTML = '';
+  mount.classList.add('hidden');
+ }
  if(!activeAccount){
   $('studentApp')?.classList.add('hidden');
   $('whoChipBtn')?.classList.add('hidden');
@@ -1179,7 +1188,7 @@ function reportQuestion(i){
   const next=window.KGWorkspace.recordStudentReportPure(cur,{question:q,studentUsername:profile?.username||'student',reason:'Reported from practice exam'});
   window.KGWorkspace.saveWorkspaceReports(next);
  }
- showToast('Question feedback logged for Admin review. Thank you.');
+ showToast('Question feedback noted. Thank you.');
 }
 function reviewAttempt(id){
  const attempt=getLocalAttempts().find(x=>String(x.id)===String(id));

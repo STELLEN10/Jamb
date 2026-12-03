@@ -1,8 +1,6 @@
-// Application Shell composer combining Header, Active Route Workspace, Modals, and Footer
+// Application Shell composer combining Header, Student Views, Lazy Workspace Mount, Modals, and Footer
 import { renderAuthGateHtml } from "./authPage.js";
 import { renderStudentPagesHtml } from "./studentPages.js";
-import { renderCollectorPageHtml } from "./collectorPage.js";
-import { renderAdminPageHtml } from "./adminPage.js";
 import { renderModalsHtml } from "./modals.js";
 
 export function renderAppShell() {
@@ -10,18 +8,8 @@ export function renderAppShell() {
 <main class="wrap">
 ${renderAuthGateHtml()}
 ${renderStudentPagesHtml()}
-${renderCollectorPageHtml()}
-${renderAdminPageHtml()}
+<div id="workspaceMount" class="hidden"></div>
 </main>
 ${renderModalsHtml()}
-<footer class="footer">
- <span>KG JAMB STUDY · Secure learning platform</span>
- <nav class="kg-footer-routes" aria-label="Workspace routes">
-  <a href="/" data-route-link="student">Student Portal</a>
-  <span>·</span>
-  <a href="/collector" data-route-link="collector">Question Collector</a>
-  <span>·</span>
-  <a href="/admin" data-route-link="admin">Admin Control</a>
- </nav>
-</footer>`;
+<footer class="footer">KG JAMB STUDY · Secure learning platform</footer>`;
 }
