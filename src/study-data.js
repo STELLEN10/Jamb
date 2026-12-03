@@ -514,9 +514,31 @@ function seededShuffle(items, seedStr = '') {
   return arr;
 }
 
+let extraApprovedQuestions = [];
+
+export function setCustomApprovedQuestions(list = []) {
+  extraApprovedQuestions = Array.isArray(list)
+    ? list.filter((q) => q && q.question_text && SUBJECTS.includes(q.subject) && q.status !== 'archived' && q.status !== 'draft')
+    : [];
+}
+
+export function getAllApprovedQuestions() {
+  if (!extraApprovedQuestions.length) return CURATED_QUESTIONS;
+  const byId = new Map(CURATED_QUESTIONS.map((q) => [String(q.id), q]));
+  const extras = [];
+  for (const q of extraApprovedQuestions) {
+    if (byId.has(String(q.id))) {
+      byId.set(String(q.id), q);
+    } else {
+      extras.push(q);
+    }
+  }
+  return [...extras, ...byId.values()];
+}
+
 export function getLocalTopicList() {
   const counts = new Map();
-  for (const q of CURATED_QUESTIONS) {
+  for (const q of getAllApprovedQuestions()) {
     const key = `${q.subject}::${q.topic}`;
     const prev = counts.get(key);
     if (prev) prev.question_count += 1;
@@ -528,7 +550,7 @@ export function getLocalTopicList() {
 function pickFromSubject(subject, count, preferredTopics = [], seedStr = '') {
   const normTopic = (s) => String(s || '').trim().toLowerCase();
   const preferredSet = new Set(preferredTopics.map(normTopic).filter(Boolean));
-  const bySubject = CURATED_QUESTIONS.filter(
+  const bySubject = getAllApprovedQuestions().filter(
     (q) => q.subject.toLowerCase() === String(subject || '').toLowerCase()
   );
   if (!bySubject.length || count <= 0) return [];

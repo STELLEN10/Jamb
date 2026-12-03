@@ -33,6 +33,26 @@ import {
   checkUsernameAvailabilityPure,
   storageKeyForUser
 } from '../src/auth.js';
+import {
+  isValidSupabaseUrl,
+  isValidSupabaseKey,
+  resolveSupabaseConfigPure
+} from '../src/config.js';
+import {
+  APP_ROUTES,
+  parseAppRoute,
+  buildRoutePath
+} from '../src/router.js';
+import {
+  createCollectorBatchPure,
+  reviewCollectorBatchPure,
+  mergeQuestionsIntoBankPure,
+  updateQuestionInBankPure,
+  setQuestionArchiveStatusPure,
+  queryBankQuestionsPure,
+  recordStudentReportPure,
+  appendAuditLogPure
+} from '../src/workspace-store.js';
 
 test('buildGeneralExamQuestions returns exact requested counts per subject', () => {
   const qs = buildGeneralExamQuestions([
@@ -297,4 +317,123 @@ test('auth validation, password strength, registration, login, reset, and scoped
   assert.equal(storageKeyForUser('kgjs_local_attempts', 'local-student'), 'kgjs_local_attempts');
   assert.equal(storageKeyForUser('kgjs_local_attempts', reg.account.id), `kgjs_local_attempts__${reg.account.id}`);
 });
+
+test('config helpers reject placeholder or empty credentials and resolve valid env or runtime config', () => {
+  assert.equal(isValidSupabaseUrl('MY_SUPABASE_URL'), false);
+  assert.equal(isValidSupabaseUrl('http://insecure.supabase.co'), false);
+  assert.equal(isValidSupabaseUrl('https://demo.supabase.co'), true);
+
+  assert.equal(isValidSupabaseKey('MY_SUPABASE_ANON_KEY'), false);
+  assert.equal(isValidSupabaseKey('short'), false);
+  assert.equal(isValidSupabaseKey('public_anon_key_1234567890'), true);
+
+  const unconfigured = resolveSupabaseConfigPure({
+    envConfig: { url: 'MY_SUPABASE_URL', anonKey: 'MY_SUPABASE_ANON_KEY' },
+    runtimeConfig: { supabaseUrl: '', supabaseAnonKey: '' }
+  });
+  assert.equal(unconfigured.isConfigured, false);
+  assert.equal(unconfigured.url, '');
+  assert.equal(unconfigured.anonKey, '');
+
+  const fromRuntime = resolveSupabaseConfigPure({
+    envConfig: { url: '', anonKey: '' },
+    runtimeConfig: {
+      supabaseUrl: 'https://demo.supabase.co',
+      supabaseAnonKey: 'public_anon_key_1234567890'
+    }
+  });
+  assert.equal(fromRuntime.isConfigured, true);
+  assert.equal(fromRuntime.url, 'https://demo.supabase.co');
+
+  const envWins = resolveSupabaseConfigPure({
+    envConfig: {
+      url: 'https://build.supabase.co',
+      anonKey: 'build_anon_key_1234567890'
+    },
+    runtimeConfig: {
+      supabaseUrl: 'https://runtime.supabase.co',
+      supabaseAnonKey: 'runtime_anon_key_1234567890'
+    }
+  });
+  assert.equal(envWins.isConfigured, true);
+  assert.equal(envWins.url, 'https://build.supabase.co');
+});
+
+test('router parses /, /admin, /collector paths and query params consistently', () => {
+  assert.equal(parseAppRoute('/', ''), APP_ROUTES.STUDENT);
+  assert.equal(parseAppRoute('/index.html', ''), APP_ROUTES.STUDENT);
+  assert.equal(parseAppRoute('/admin', ''), APP_ROUTES.ADMIN);
+  assert.equal(parseAppRoute('/admin/', ''), APP_ROUTES.ADMIN);
+  assert.equal(parseAppRoute('/collector', ''), APP_ROUTES.COLLECTOR);
+  assert.equal(parseAppRoute('/collector/', ''), APP_ROUTES.COLLECTOR);
+  assert.equal(parseAppRoute('/', '?workspace=admin'), APP_ROUTES.ADMIN);
+  assert.equal(parseAppRoute('/', '?workspace=collector'), APP_ROUTES.COLLECTOR);
+
+  assert.equal(buildRoutePath(APP_ROUTES.STUDENT), '/');
+  assert.equal(buildRoutePath(APP_ROUTES.ADMIN), '/admin');
+  assert.equal(buildRoutePath(APP_ROUTES.COLLECTOR), '/collector');
+});
+
+test('workspace store supports collector submission, admin approval/rejection, editing, archiving, and audit logs', () => {
+  const sampleQ = {
+    subject: 'Physics',
+    topic: 'Waves',
+    question_text: 'What is the SI unit of frequency?',
+    option_a: 'Hertz',
+    option_b: 'Newton',
+    option_c: 'Joule',
+    option_d: 'Watt',
+    correct_answer: 'A',
+    explanation: 'Frequency is measured in Hertz (Hz).'
+  };
+
+  const submitted = createCollectorBatchPure([], {
+    collectorName: 'Ada Collector',
+    questions: [sampleQ],
+    note: 'Physics wave drill'
+  });
+  assert.equal(submitted.ok, true);
+  assert.equal(submitted.batches.length, 1);
+  assert.equal(submitted.batches[0].status, 'pending');
+
+  const approved = reviewCollectorBatchPure(submitted.batches, [], {
+    batchId: submitted.batches[0].id,
+    decision: 'approved',
+    reviewerName: 'Lead Admin'
+  });
+  assert.equal(approved.ok, true);
+  assert.equal(approved.insertedCount, 1);
+  assert.equal(approved.batches[0].status, 'approved');
+  assert.equal(approved.bank.length, 1);
+  assert.equal(approved.bank[0].status, 'approved');
+
+  const dupReview = reviewCollectorBatchPure(approved.batches, approved.bank, {
+    batchId: approved.batches[0].id,
+    decision: 'rejected'
+  });
+  assert.equal(dupReview.ok, false);
+
+  const merged = mergeQuestionsIntoBankPure(approved.bank, [sampleQ], 'approved');
+  assert.equal(merged.insertedCount, 0);
+
+  const edited = updateQuestionInBankPure(approved.bank, approved.bank[0].id, {
+    explanation: 'Updated wave explanation.'
+  });
+  assert.equal(edited.ok, true);
+  assert.equal(edited.bank[0].explanation, 'Updated wave explanation.');
+
+  const archived = setQuestionArchiveStatusPure(edited.bank, edited.bank[0].id, true);
+  assert.equal(archived.ok, true);
+  const queryArchived = queryBankQuestionsPure(archived.bank, { status: 'archived' });
+  assert.equal(queryArchived.total, 1);
+
+  const reports = recordStudentReportPure([], { question: sampleQ, studentUsername: 'ada_scholar' });
+  assert.equal(reports.length, 1);
+  assert.equal(reports[0].status, 'open');
+
+  const audit = appendAuditLogPure([], { actor: 'Lead Admin', action: 'review_approved', target: 'batch-1' });
+  assert.equal(audit.length, 1);
+});
+
+
 
