@@ -24,6 +24,15 @@ import {
   computeStudyStreakWithShield,
   evaluateExpressionSafe
 } from '../src/study-vault.js';
+import {
+  evaluatePasswordStrength,
+  validateSignupInput,
+  registerAccountPure,
+  authenticateAccountPure,
+  resetPasswordPure,
+  checkUsernameAvailabilityPure,
+  storageKeyForUser
+} from '../src/auth.js';
 
 test('buildGeneralExamQuestions returns exact requested counts per subject', () => {
   const qs = buildGeneralExamQuestions([
@@ -217,3 +226,75 @@ test('computeBlitzStep, computeStudyStreakWithShield, and evaluateExpressionSafe
   assert.equal(evaluateExpressionSafe('50% * 200'), '100');
   assert.equal(evaluateExpressionSafe('10 / 0'), 'Error');
 });
+
+test('auth validation, password strength, registration, login, reset, and scoped keys work reliably', async () => {
+  assert.equal(evaluatePasswordStrength('abc').label, 'Too short');
+  assert.equal(evaluatePasswordStrength('abcdef').label, 'Weak');
+  assert.equal(evaluatePasswordStrength('StudyPass1!').label, 'Strong');
+
+  const badSignup = validateSignupInput({
+    fullName: 'Adaobi',
+    username: 'a!',
+    email: 'not-an-email',
+    password: 'Password1',
+    confirmPassword: 'Password1'
+  });
+  assert.equal(badSignup.ok, false);
+
+  const reg = await registerAccountPure([], {
+    fullName: 'Adaobi Okafor',
+    username: 'Ada_Scholar',
+    email: 'Ada@Example.com',
+    password: 'StudyPass1!',
+    confirmPassword: 'StudyPass1!',
+    targetUtme: 320,
+    avatarKey: 'class_science'
+  });
+  assert.equal(reg.ok, true);
+  assert.ok(reg.account);
+  assert.ok(reg.accounts);
+  assert.equal(reg.account.username, 'ada_scholar');
+  assert.equal(reg.account.email, 'ada@example.com');
+  assert.equal(reg.account.target_utme, 320);
+  assert.equal('passwordHash' in reg.account, false);
+  assert.equal(checkUsernameAvailabilityPure(reg.accounts, 'ada_scholar').available, false);
+  assert.equal(checkUsernameAvailabilityPure(reg.accounts, 'chidi_99').available, true);
+
+  const dup = await registerAccountPure(reg.accounts, {
+    fullName: 'Another',
+    username: 'ada_scholar',
+    email: 'other@example.com',
+    password: 'StudyPass1!',
+    confirmPassword: 'StudyPass1!'
+  });
+  assert.equal(dup.ok, false);
+
+  const wrongPw = await authenticateAccountPure(reg.accounts, { identifier: 'ada_scholar', password: 'WrongPassword' });
+  assert.equal(wrongPw.ok, false);
+
+  const loginByUsername = await authenticateAccountPure(reg.accounts, { identifier: '@ada_scholar', password: 'StudyPass1!' });
+  assert.equal(loginByUsername.ok, true);
+  assert.ok(loginByUsername.account);
+  assert.equal(loginByUsername.account.id, reg.account.id);
+
+  const loginByEmail = await authenticateAccountPure(reg.accounts, { identifier: 'ADA@EXAMPLE.COM', password: 'StudyPass1!' });
+  assert.equal(loginByEmail.ok, true);
+
+  const reset = await resetPasswordPure(reg.accounts, {
+    username: 'ada_scholar',
+    email: 'ada@example.com',
+    newPassword: 'NewStrongPassword2!',
+    confirmPassword: 'NewStrongPassword2!'
+  });
+  assert.equal(reset.ok, true);
+  assert.ok(reset.accounts);
+
+  const oldPwBlocked = await authenticateAccountPure(reset.accounts, { identifier: 'ada_scholar', password: 'StudyPass1!' });
+  assert.equal(oldPwBlocked.ok, false);
+  const newPwWorks = await authenticateAccountPure(reset.accounts, { identifier: 'ada_scholar', password: 'NewStrongPassword2!' });
+  assert.equal(newPwWorks.ok, true);
+
+  assert.equal(storageKeyForUser('kgjs_local_attempts', 'local-student'), 'kgjs_local_attempts');
+  assert.equal(storageKeyForUser('kgjs_local_attempts', reg.account.id), `kgjs_local_attempts__${reg.account.id}`);
+});
+

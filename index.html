@@ -8,10 +8,12 @@ import * as KGStudy from './src/study-data.js';
 import * as KGIcons from './src/icons.js';
 import * as KGVault from './src/study-vault.js';
 import * as KGSound from './src/sound.js';
+import * as KGAuth from './src/auth.js';
 window.KGStudy = KGStudy;
 window.KGIcons = KGIcons;
 window.KGVault = KGVault;
 window.KGSound = KGSound;
+window.KGAuth = KGAuth;
 if (typeof window.__kgIconsReady === 'function') window.__kgIconsReady();
 </script>
 <style>
@@ -190,6 +192,77 @@ button:active{transform:scale(.98)}
 :root[data-theme="light"] .kg-formula-row{background:#ffffff;border:1px solid #dce5ee}
 .kg-rare-badge{font-size:10px;font-weight:800;letter-spacing:.06em;color:#f0d58d}
 :root[data-theme="light"] .kg-rare-badge{color:#9a6a12}
+
+/* ===== UPGRADED LOGIN & SIGN UP GATE ===== */
+.kg-auth-shell{display:grid;grid-template-columns:1fr;gap:22px;align-items:start;margin:10px auto 34px;max-width:1060px}
+@media(min-width:900px){.kg-auth-shell{grid-template-columns:minmax(0,1.06fr) minmax(0,.98fr);gap:28px;margin-top:22px}}
+@media(max-width:899px){.kg-auth-card{order:-1}}
+.kg-auth-showcase{background:radial-gradient(circle at 88% 8%,#2b456d 0,#15253e 45%,#0d1729 100%);border:1px solid #354b6e;border-radius:20px;padding:26px 24px;color:#edf2fb;box-shadow:0 16px 38px #07101f2b}
+.kg-auth-showcase h1{margin:14px 0 8px;font-size:clamp(24px,3.2vw,34px);line-height:1.15;color:#fff;text-wrap:balance}
+.kg-auth-showcase p.lead{margin:0 0 18px;color:#c3d2e8;font-size:15px;line-height:1.55}
+.kg-auth-highlights{display:grid;gap:12px;margin:18px 0 0;padding-top:18px;border-top:1px solid #ffffff1c}
+.kg-auth-hl{display:flex;align-items:flex-start;gap:12px}
+.kg-auth-hl-icon{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;line-height:0;background:#ffffff12;color:#f0d58d;flex:0 0 36px;border:1px solid #f0d58d38}
+.kg-auth-hl-icon svg{display:block;width:19px;height:19px}
+.kg-auth-hl b{display:block;font-size:14px;color:#fff;margin-bottom:2px}
+.kg-auth-hl span{display:block;font-size:12.5px;color:#b8c7de;line-height:1.45}
+.kg-auth-saved-wrap{margin-top:20px;padding-top:16px;border-top:1px solid #ffffff1c}
+.kg-auth-saved-grid{display:grid;gap:8px;margin-top:10px}
+.kg-auth-saved-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#ffffff10;border:1px solid #41597d;color:#edf2fb;text-align:left;transition:transform .16s,border-color .16s,background .16s}
+.kg-auth-saved-btn:hover{transform:translateY(-1px);border-color:#f0d58d;background:#ffffff1a}
+.kg-auth-saved-left{display:flex;align-items:center;gap:10px;min-width:0}
+.kg-auth-saved-av{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px}
+.kg-auth-card{background:#111c30;border:1px solid #2f415e;border-radius:20px;padding:24px 22px;color:#edf2fb;box-shadow:0 16px 38px #07101f24}
+:root[data-theme="light"] .kg-auth-card{background:#ffffff;border-color:#d7e1ec;color:#172b4d;box-shadow:0 12px 30px #102a4312}
+:root[data-theme="light"] .kg-auth-card label{color:#1e3552}
+:root[data-theme="light"] .kg-auth-card .muted,:root[data-theme="light"] .kg-auth-card .small.muted{color:#556982}
+:root[data-theme="light"] .kg-auth-card input,:root[data-theme="light"] .kg-auth-card select{background:#f7f9fc;color:#172b4d;border-color:#c6d3e1}
+.kg-auth-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:5px;border-radius:12px;background:#0a1322;border:1px solid #2b3d59;margin-bottom:16px}
+.kg-auth-tabs button{padding:10px 12px;border-radius:9px;background:transparent;color:#aebbd0;font-weight:700;font-size:14px;border:0;min-height:42px;transition:background .16s,color .16s}
+.kg-auth-tabs button.active{background:#c49332;color:#0b1220}
+:root[data-theme="light"] .kg-auth-tabs{background:#eaf0f6;border-color:#d2dde9}
+:root[data-theme="light"] .kg-auth-tabs button{color:#495d75}
+:root[data-theme="light"] .kg-auth-tabs button.active{background:#102a43;color:#ffffff}
+.kg-auth-msg{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border-radius:10px;font-size:13px;font-weight:600;margin-bottom:14px;border:1px solid transparent}
+.kg-auth-msg.err{background:#3b181d;color:#fecaca;border-color:#991b1b}
+.kg-auth-msg.ok{background:#123224;color:#bbf7d0;border-color:#15803d}
+:root[data-theme="light"] .kg-auth-msg.err{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+:root[data-theme="light"] .kg-auth-msg.ok{background:#ecfdf3;color:#166534;border-color:#bbf7d0}
+.kg-pw-wrap{position:relative;display:flex;align-items:center}
+.kg-pw-wrap input{padding-right:44px}
+.kg-pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;padding:0;border-radius:8px;background:transparent;color:#9ab0cc;display:inline-grid;place-items:center;border:0}
+.kg-pw-eye:hover{color:#f0d58d;background:#ffffff12}
+:root[data-theme="light"] .kg-pw-eye{color:#5b7088}
+:root[data-theme="light"] .kg-pw-eye:hover{color:#102a43;background:#e4ecf4}
+.kg-auth-row2{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.kg-auth-row2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kg-strength-wrap{margin:7px 0 4px}
+.kg-strength-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:4px}
+.kg-strength-bars span{height:5px;border-radius:999px;background:#263751;transition:background .2s}
+:root[data-theme="light"] .kg-strength-bars span{background:#dce5ee}
+.kg-strength-bars span.on-weak{background:#ef4444}
+.kg-strength-bars span.on-fair{background:#f59e0b}
+.kg-strength-bars span.on-good{background:#38bdf8}
+.kg-strength-bars span.on-strong{background:#22c55e}
+.kg-signup-avatars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.kg-signup-av-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:11px;border:1px solid #354b6e;background:#17243a;color:#dce6f4;font-size:11px;font-weight:700;text-align:center;transition:border-color .16s,transform .16s,background .16s}
+.kg-signup-av-btn.selected{border-color:#f0d58d;background:#243858;box-shadow:0 0 0 1px #f0d58d}
+.kg-signup-av-pic{width:38px;height:38px;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center}
+:root[data-theme="light"] .kg-signup-av-btn{background:#f7f9fc;border-color:#cfdbe8;color:#172b4d}
+:root[data-theme="light"] .kg-signup-av-btn.selected{border-color:#1769aa;background:#eaf4ff;box-shadow:0 0 0 1px #1769aa}
+.kg-check-inline{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;margin:0;cursor:pointer}
+.kg-check-inline input{width:16px;height:16px;margin:0;accent-color:var(--b)}
+.kg-link-btn{background:transparent!important;border:0!important;padding:4px 2px!important;color:#f0d58d!important;font-size:13px;font-weight:700;text-decoration:underline;min-height:34px}
+:root[data-theme="light"] .kg-link-btn{color:#1769aa!important}
+.kg-auth-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12px}
+.kg-auth-divider::before,.kg-auth-divider::after{content:"";flex:1;height:1px;background:#34445f}
+:root[data-theme="light"] .kg-auth-divider::before,:root[data-theme="light"] .kg-auth-divider::after{background:#dce5ee}
+.kg-utme-slider-row{display:flex;align-items:center;gap:12px;margin-top:4px}
+.kg-utme-slider-row input[type="range"]{flex:1;padding:0;accent-color:#c49332}
+.kg-utme-readout{min-width:82px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#f0d58d}
+:root[data-theme="light"] .kg-utme-readout{color:#1769aa}
+.who-chip{cursor:pointer;color:#ffffff;font:inherit;transition:background .16s,border-color .16s}
+.who-chip:hover{background:#ffffff24;border-color:#e9c76d88}
 
 
 /* ===== FULL-SCREEN DARK COMMUNITY HUB ===== */
@@ -569,10 +642,121 @@ button:active{transform:scale(.98)}
 @media(max-width:480px){.arena-action-grid{grid-template-columns:1fr}.arena-form-grid,.arena-subject-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.arena-exam-top{align-items:flex-start}.arena-timer{font-size:21px}.arena-question-text{font-size:15px}}
 
 </style></head><body>
-<header class="top"><div class="brand kg-brand-wrap"><span id="headerAppIcon" class="kg-app-icon-slot"><svg class="kg-app-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#174066" stroke="#e9c76d" stroke-width="2"/><path d="M12 18.5c4.5-1.5 9-.8 12 2.2 3-3 7.5-3.7 12-2.2v16.5c-4.5-1.5-9-.8-12 2.2-3-3-7.5-3.7-12-2.2V18.5z" fill="#0f233a" stroke="#e9c76d" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 20.7v16.5" stroke="#e9c76d" stroke-width="2" stroke-linecap="round"/><path d="M24 7.5l1.9 4.1 4.1 1.9-4.1 1.9L24 19.5l-1.9-4.1-4.1-1.9 4.1-1.9z" fill="#e9c76d" class="kg-spark-star"/></svg></span><div>KG JAMB STUDY<small>Learn smarter. Practise better. Achieve more.</small></div></div><div class="row"><span class="who-chip"><span id="whoAvatar" class="who-avatar-mini"></span><span id="who" class="small">student</span></span><button id="soundToggle" class="kg-sound-btn" type="button" onclick="toggleSoundPref()" aria-label="Toggle sound effects"><span id="soundToggleIcon"></span><span id="soundToggleLabel">Sound</span></button><button id="themeToggle" class="kg-theme-switch" type="button" role="switch" aria-checked="true" onclick="toggleSiteTheme()" aria-label="Switch theme mode"><span class="kg-switch-track" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="#f0d58d" stroke-width="2"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="#f0d58d" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z" stroke="#e9c76d" stroke-width="2" stroke-linejoin="round"/></svg><span class="kg-switch-thumb"></span></span><span id="themeSwitchLabel">Dark</span></button></div></header>
+<header class="top"><div class="brand kg-brand-wrap"><span id="headerAppIcon" class="kg-app-icon-slot"><svg class="kg-app-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#174066" stroke="#e9c76d" stroke-width="2"/><path d="M12 18.5c4.5-1.5 9-.8 12 2.2 3-3 7.5-3.7 12-2.2v16.5c-4.5-1.5-9-.8-12 2.2-3-3-7.5-3.7-12-2.2V18.5z" fill="#0f233a" stroke="#e9c76d" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 20.7v16.5" stroke="#e9c76d" stroke-width="2" stroke-linecap="round"/><path d="M24 7.5l1.9 4.1 4.1 1.9-4.1 1.9L24 19.5l-1.9-4.1-4.1-1.9 4.1-1.9z" fill="#e9c76d" class="kg-spark-star"/></svg></span><div>KG JAMB STUDY<small>Learn smarter. Practise better. Achieve more.</small></div></div><div class="row"><button type="button" id="whoChipBtn" class="who-chip hidden" onclick="openHeaderAccount()" aria-label="Open profile and account settings"><span id="whoAvatar" class="who-avatar-mini"></span><span id="who" class="small">student</span></button><button id="soundToggle" class="kg-sound-btn" type="button" onclick="toggleSoundPref()" aria-label="Toggle sound effects"><span id="soundToggleIcon"></span><span id="soundToggleLabel">Sound</span></button><button id="themeToggle" class="kg-theme-switch" type="button" role="switch" aria-checked="true" onclick="toggleSiteTheme()" aria-label="Switch theme mode"><span class="kg-switch-track" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="#f0d58d" stroke-width="2"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="#f0d58d" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z" stroke="#e9c76d" stroke-width="2" stroke-linejoin="round"/></svg><span class="kg-switch-thumb"></span></span><span id="themeSwitchLabel">Dark</span></button></div></header>
 <main class="wrap">
-<section id="studentApp" class="student-dashboard-shell">
-<div class="student-welcome"><div class="student-eyebrow">YOUR JAMB PREPARATION SPACE</div><div class="between"><div><h1 id="greeting">Welcome!</h1><p>Small steps today. Better results tomorrow.</p></div><span class="pill" id="membership">STUDENT</span></div></div>
+<section id="authGate" class="kg-auth-shell" aria-label="Student sign in and registration">
+ <div class="kg-auth-showcase">
+  <div class="row" style="gap:10px"><span data-app-emblem-lg="1"></span><span class="small" style="color:#f0d58d;font-weight:800;letter-spacing:.12em">UTME CBT PREPARATION</span></div>
+  <h1>Study smarter. Climb every Scholar Rank.</h1>
+  <p class="lead">Sign in to keep your XP, daily quests, Rewards Vault unlocks, and UTME predictor separate and saved under your own student profile.</p>
+  <div class="kg-auth-highlights">
+   <div class="kg-auth-hl"><span class="kg-auth-hl-icon" data-ui-icon="target"></span><div><b>UTME 400 Predictor &amp; Weak-Spot Drills</b><span>Estimate your UTME score by subject and conquer weak topics for bonus points.</span></div></div>
+   <div class="kg-auth-hl"><span class="kg-auth-hl-icon" data-ui-icon="zap"></span><div><b>60-Second Blitz, Survival &amp; Flashcards</b><span>Stack combo multipliers up to 4x, protect streaks, and flip key formulas.</span></div></div>
+   <div class="kg-auth-hl"><span class="kg-auth-hl-icon" data-ui-icon="gift"></span><div><b>Rewards Vault &amp; Custom Companions</b><span>Unlock 50/50 eliminations, Time Freezes, glowing frames, and rare avatars.</span></div></div>
+   <div class="kg-auth-hl"><span class="kg-auth-hl-icon" data-ui-icon="calculator"></span><div><b>Live CBT Tools &amp; Formula Sheet</b><span>Built-in scientific calculator and quick constants inside timed practice.</span></div></div>
+  </div>
+  <div id="authSavedAccounts" class="kg-auth-saved-wrap hidden">
+   <div class="small" style="color:#f0d58d;font-weight:800">SAVED ACCOUNTS ON THIS DEVICE</div>
+   <div id="authSavedAccountsList" class="kg-auth-saved-grid"></div>
+  </div>
+ </div>
+ <div class="kg-auth-card">
+  <div class="kg-auth-tabs" role="tablist" aria-label="Authentication mode">
+   <button type="button" id="tabLogin" class="active" role="tab" aria-selected="true" onclick="switchAuthMode('login')">Sign In</button>
+   <button type="button" id="tabSignup" role="tab" aria-selected="false" onclick="switchAuthMode('signup')">Create Account</button>
+  </div>
+  <div id="authMessage" class="kg-auth-msg hidden" role="status" aria-live="polite"></div>
+
+  <form id="loginPanel" onsubmit="event.preventDefault();handleLoginSubmit()" novalidate>
+   <h2 style="margin:0 0 4px">Welcome back</h2>
+   <p class="small muted" style="margin:0 0 14px">Sign in with your email address or username.</p>
+   <label for="loginIdentifier">Email or username</label>
+   <input id="loginIdentifier" type="text" autocomplete="username" placeholder="e.g. ada_scholar or you@example.com" required>
+   <label for="loginPassword">Password</label>
+   <div class="kg-pw-wrap">
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+    <button type="button" class="kg-pw-eye" onclick="togglePasswordField('loginPassword',this)" aria-label="Show password"></button>
+   </div>
+   <div class="between" style="margin:12px 0 16px">
+    <label class="kg-check-inline"><input type="checkbox" id="rememberMeCheck" checked> Keep me signed in</label>
+    <button type="button" class="kg-link-btn" onclick="switchAuthMode('reset')">Forgot password?</button>
+   </div>
+   <button type="submit" id="loginSubmitBtn" class="kg-inline-icon" style="width:100%;justify-content:center;min-height:44px" data-ui-icon-before="logIn">Sign In</button>
+   <div class="kg-auth-divider">or</div>
+   <button type="button" id="guestContinueBtn" class="secondary" style="width:100%;min-height:42px" onclick="enterGuestMode()">Continue as Guest</button>
+  </form>
+
+  <form id="signupPanel" class="hidden" onsubmit="event.preventDefault();handleSignupSubmit()" novalidate>
+   <h2 style="margin:0 0 4px">Create your study account</h2>
+   <p class="small muted" style="margin:0 0 12px">Personalize your UTME score goal and starter companion right away.</p>
+   <div class="kg-auth-row2">
+    <div>
+     <label for="signupName">Full name</label>
+     <input id="signupName" type="text" autocomplete="name" maxlength="50" placeholder="e.g. Adaobi Okafor" required>
+    </div>
+    <div>
+     <label for="signupUsername">Username</label>
+     <input id="signupUsername" type="text" autocomplete="username" maxlength="20" placeholder="e.g. ada_scholar" oninput="handleSignupUsernameInput()" required>
+     <div id="signupUsernameHint" class="small muted" style="margin-top:3px">3–20 letters, numbers, or underscores.</div>
+    </div>
+   </div>
+   <label for="signupEmail">Email address</label>
+   <input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+   <label for="signupTargetUtme">Your target UTME score</label>
+   <div class="kg-utme-slider-row">
+    <input id="signupTargetUtme" type="range" min="120" max="400" step="5" value="280" oninput="updateSignupUtmeReadout()">
+    <span id="signupTargetLabel" class="kg-utme-readout">280 / 400</span>
+   </div>
+   <label style="margin-top:12px">Choose your starter companion</label>
+   <div id="signupAvatarGrid" class="kg-signup-avatars" role="group" aria-label="Starter avatar options"></div>
+   <label for="signupPassword">Password</label>
+   <div class="kg-pw-wrap">
+    <input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" oninput="updateSignupPasswordMeter()" required>
+    <button type="button" class="kg-pw-eye" onclick="togglePasswordField('signupPassword',this)" aria-label="Show password"></button>
+   </div>
+   <div id="signupStrengthWrap" class="kg-strength-wrap">
+    <div class="kg-strength-bars"><span id="pwBar1"></span><span id="pwBar2"></span><span id="pwBar3"></span><span id="pwBar4"></span></div>
+    <div id="signupStrengthLabel" class="small muted">Password strength: Too short</div>
+   </div>
+   <label for="signupConfirm">Confirm password</label>
+   <div class="kg-pw-wrap">
+    <input id="signupConfirm" type="password" autocomplete="new-password" placeholder="Re-enter password" required>
+    <button type="button" class="kg-pw-eye" onclick="togglePasswordField('signupConfirm',this)" aria-label="Show confirm password"></button>
+   </div>
+   <div id="importGuestProgressWrap" class="hidden" style="margin-top:12px">
+    <label class="kg-check-inline"><input type="checkbox" id="importGuestProgressCheck" checked> Bring my existing guest progress into this account</label>
+   </div>
+   <button type="submit" id="signupSubmitBtn" class="kg-inline-icon" style="width:100%;justify-content:center;min-height:44px;margin-top:16px" data-ui-icon-before="userPlus">Create Account &amp; Start</button>
+   <div class="kg-auth-divider">or</div>
+   <button type="button" class="secondary" style="width:100%;min-height:42px" onclick="enterGuestMode()">Continue as Guest</button>
+  </form>
+
+  <form id="resetPanel" class="hidden" onsubmit="event.preventDefault();handleResetPasswordSubmit()" novalidate>
+   <h2 style="margin:0 0 4px">Reset your password</h2>
+   <p class="small muted" style="margin:0 0 12px">Confirm your registered username and email on this device to set a new password.</p>
+   <label for="resetUsername">Username</label>
+   <input id="resetUsername" type="text" maxlength="20" placeholder="e.g. ada_scholar" required>
+   <label for="resetEmail">Registered email</label>
+   <input id="resetEmail" type="email" placeholder="you@example.com" required>
+   <label for="resetPassword">New password</label>
+   <div class="kg-pw-wrap">
+    <input id="resetPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" required>
+    <button type="button" class="kg-pw-eye" onclick="togglePasswordField('resetPassword',this)" aria-label="Show new password"></button>
+   </div>
+   <label for="resetConfirm">Confirm new password</label>
+   <div class="kg-pw-wrap">
+    <input id="resetConfirm" type="password" autocomplete="new-password" placeholder="Re-enter new password" required>
+    <button type="button" class="kg-pw-eye" onclick="togglePasswordField('resetConfirm',this)" aria-label="Show confirm new password"></button>
+   </div>
+   <div class="row" style="margin-top:16px">
+    <button type="submit" class="good" style="flex:1;min-height:42px">Update Password</button>
+    <button type="button" class="secondary" style="min-height:42px" onclick="switchAuthMode('login')">Back to Sign In</button>
+   </div>
+  </form>
+ </div>
+</section>
+<section id="studentApp" class="student-dashboard-shell hidden">
+<div class="student-welcome"><div class="student-eyebrow">YOUR JAMB PREPARATION SPACE</div><div class="between"><div><h1 id="greeting">Welcome!</h1><p>Small steps today. Better results tomorrow.</p></div><div class="row"><span class="pill" id="membership">STUDENT</span><button type="button" id="guestUpgradeBtn" class="secondary hidden kg-inline-icon" data-ui-icon-before="logIn" onclick="openAuthFromGuest()">Sign In / Create Account</button></div></div></div>
 <div class="student-stat-grid"><div class="student-stat"><div class="small">Available points</div><div class="metric" id="totalPointsMetric">0 pts</div></div><div class="student-stat"><div class="small">Scholar rank</div><div class="metric" id="rankMetric" style="font-size:18px">Fresh Candidate</div></div><div class="student-stat"><div class="small">Study streak</div><div class="metric" id="streak">0d</div></div><div class="student-stat"><div class="small">Perfect scores</div><div class="metric" id="perfectCountMetric">0</div></div></div>
 <nav class="student-bottom-nav" id="studentTabs" aria-label="Student navigation">
  <button class="active" onclick="studentPage('home',this)"><span class="nav-icon" data-nav-icon="home"><svg class="kg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-5.5a1.5 1.5 0 0 1 3 0V21h4a1 1 0 0 0 1-1V9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Home</button>
@@ -727,7 +911,7 @@ button:active{transform:scale(.98)}
 <div id="student-profile" class="panel studentpage hidden"><p class="muted">Opening your profile…</p></div><div id="examArea" class="card section hidden"></div></section>
 <div id="profileScreen" class="profile-screen hidden" role="dialog" aria-modal="true" aria-label="Student profile">
  <div class="profile-screen-inner">
-  <div class="between"><button class="secondary kg-inline-icon" data-ui-icon-before="chevronLeft" type="button" onclick="closeProfileScreen()">Back</button><span class="pill">KG JAMB STUDY PROFILE</span></div>
+  <div class="between"><button class="secondary kg-inline-icon" data-ui-icon-before="chevronLeft" type="button" onclick="closeProfileScreen()">Back</button><div class="row"><span class="pill">KG JAMB STUDY PROFILE</span><button id="profileSignOutBtn" class="danger kg-inline-icon" type="button" onclick="signOutFromProfile()">Sign Out</button></div></div>
   <div id="profileScreenContent" aria-live="polite"><div class="panel">Loading profile…</div></div>
  </div>
 </div>
@@ -758,10 +942,46 @@ const topicAliases={'simpleharmonicmotion':['shm','simple harmonic oscillation']
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showToast(t){$('toastText').textContent=t;$('toast').classList.remove('hidden')}
 const KG_PROFILE_KEY='kgjs_guest_profile',KG_ATTEMPTS_KEY='kgjs_local_attempts',KG_BOOKMARKS_KEY='kgjs_local_bookmarks',KG_WRONG_KEY='kgjs_local_wrong',KG_DAILY_KEY='kgjs_local_daily',KG_VAULT_KEY='kgjs_vault_state',KG_ACTIVITY_KEY='kgjs_today_activity',KG_SHIELD_DAY_KEY='kgjs_shield_day';
-function readLocalJson(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
-function writeLocalJson(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
-function getDefaultLocalProfile(){return{id:'local-student',full_name:'Student',username:'student',username_change_count:0,role:'student',membership_type:'Free',is_active:true,avatar_key:'avatar_bear',custom_avatar_data:'',gallery:[]}}
-function loadLocalProfile(){const stored=readLocalJson(KG_PROFILE_KEY,null);const p={...getDefaultLocalProfile(),...(stored&&typeof stored==='object'?stored:{})};if(!p.username)p.username='student';if(!p.full_name)p.full_name='Student';if(!Array.isArray(p.gallery))p.gallery=[];if(window.KGIcons&&p.avatar_key!=='custom_upload'){p.avatar_key=window.KGIcons.resolveAvatarEntry(p.avatar_key).key}return p}
+const KG_ACCOUNTS_KEY='kgjs_accounts_v1',KG_SESSION_KEY='kgjs_session_v1';
+let activeAccount=null,signupAvatarKey='avatar_bear',authMode='login';
+function readRawJson(key,fallback,useSession=false){try{const store=useSession?sessionStorage:localStorage;const raw=store.getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
+function writeRawJson(key,val,useSession=false){try{const store=useSession?sessionStorage:localStorage;store.setItem(key,JSON.stringify(val))}catch(e){}}
+function getActiveAccountId(){return activeAccount?.id||'local-student'}
+function isGuestSession(){return !activeAccount||activeAccount.id==='local-student'}
+function scopedKey(baseKey){return window.KGAuth?window.KGAuth.storageKeyForUser(baseKey,getActiveAccountId()):baseKey}
+function readLocalJson(key,fallback){return readRawJson(scopedKey(key),fallback)}
+function writeLocalJson(key,val){writeRawJson(scopedKey(key),val)}
+function loadAccountsList(){const list=readRawJson(KG_ACCOUNTS_KEY,[]);return Array.isArray(list)?list:[]}
+function saveAccountsList(list){writeRawJson(KG_ACCOUNTS_KEY,Array.isArray(list)?list:[])}
+function saveActiveSession(sessionObj,remember=true){
+ try{sessionStorage.removeItem(KG_SESSION_KEY);localStorage.removeItem(KG_SESSION_KEY);}catch(e){}
+ if(!sessionObj)return;
+ writeRawJson(KG_SESSION_KEY,sessionObj,!remember);
+}
+function loadSavedSession(){
+ const s1=readRawJson(KG_SESSION_KEY,null,true);
+ if(s1&&typeof s1==='object'&&s1.account)return s1;
+ const s2=readRawJson(KG_SESSION_KEY,null,false);
+ if(s2&&typeof s2==='object'&&s2.account)return s2;
+ return null;
+}
+function updateStoredAccountFields(patch={}){
+ if(!activeAccount||isGuestSession())return;
+ activeAccount={...activeAccount,...patch};
+ const list=loadAccountsList();
+ const idx=list.findIndex(a=>a.id===activeAccount.id);
+ if(idx>=0){list[idx]={...list[idx],...patch};saveAccountsList(list);}
+ const curSession=loadSavedSession();
+ if(curSession){
+  const isTemp=Boolean(readRawJson(KG_SESSION_KEY,null,true));
+  saveActiveSession({...curSession,account:activeAccount},!isTemp);
+ }
+}
+function getDefaultLocalProfile(){
+ const base={id:getActiveAccountId(),full_name:activeAccount?.full_name||'Student',username:activeAccount?.username||'student',email:activeAccount?.email||'',username_change_count:0,role:activeAccount?.role||'student',membership_type:isGuestSession()?'Guest':'Student',is_active:true,avatar_key:activeAccount?.avatar_key||'avatar_bear',custom_avatar_data:'',gallery:[]};
+ return base;
+}
+function loadLocalProfile(){const stored=readLocalJson(KG_PROFILE_KEY,null);const p={...getDefaultLocalProfile(),...(stored&&typeof stored==='object'?stored:{})};if(!p.username)p.username=activeAccount?.username||'student';if(!p.full_name)p.full_name=activeAccount?.full_name||'Student';if(!Array.isArray(p.gallery))p.gallery=[];if(window.KGIcons&&p.avatar_key!=='custom_upload'){p.avatar_key=window.KGIcons.resolveAvatarEntry(p.avatar_key).key}return p}
 function saveLocalProfile(p){writeLocalJson(KG_PROFILE_KEY,p)}
 function getLocalAttempts(){const rows=readLocalJson(KG_ATTEMPTS_KEY,[]);return Array.isArray(rows)?rows:[]}
 function saveLocalAttempt(entry){const rows=getLocalAttempts();rows.unshift(entry);writeLocalJson(KG_ATTEMPTS_KEY,rows.slice(0,100))}
@@ -825,6 +1045,8 @@ function mountStaticIcons(){
  if(!window.KGIcons)return;
  const fav=$('appFavicon');if(fav)fav.setAttribute('href',window.KGIcons.KG_APP_ICON_DATA_URI);
  const logo=$('headerAppIcon');if(logo)logo.innerHTML=window.KGIcons.kgAppIconSvg('kg-app-logo');
+ document.querySelectorAll('[data-app-emblem-lg]').forEach(el=>{el.innerHTML=window.KGIcons.kgAppIconSvg('kg-app-logo')});
+ document.querySelectorAll('.kg-pw-eye').forEach(btn=>{btn.innerHTML=window.KGIcons.iconSvg('eye','kg-icon-sm')});
  document.querySelectorAll('[data-nav-icon]').forEach(el=>{el.innerHTML=window.KGIcons.iconSvg(el.dataset.navIcon,'kg-icon')});
  document.querySelectorAll('[data-ui-icon]').forEach(el=>{el.innerHTML=window.KGIcons.iconSvg(el.dataset.uiIcon,'kg-icon')});
  document.querySelectorAll('[data-ui-icon-lg]').forEach(el=>{el.innerHTML=window.KGIcons.iconSvg(el.dataset.uiIconLg,'kg-icon-lg')});
@@ -839,26 +1061,245 @@ function mountStaticIcons(){
  syncHeaderIdentity();
  syncSoundButton();
 }
-window.__kgIconsReady=function(){mountStaticIcons();loadStudent();if($('avatarPicker'))renderAvatarPicker();if($('profileHeroAvatar'))$('profileHeroAvatar').innerHTML=renderUserAvatarHtml();if(!$('student-vault')?.classList.contains('hidden'))renderVaultScreen();};
+window.__kgIconsReady=function(){mountStaticIcons();renderSignupAvatarOptions();renderSavedAccountsList();if(activeAccount){loadStudent();if($('avatarPicker'))renderAvatarPicker();if($('profileHeroAvatar'))$('profileHeroAvatar').innerHTML=renderUserAvatarHtml();if(!$('student-vault')?.classList.contains('hidden'))renderVaultScreen();}};
 
+function openHeaderAccount(){
+ if(!activeAccount){switchAuthMode('login');return;}
+ profileScreenReturn='home';
+ openMyProfile();
+}
+function showAuthMessage(msg='',type='err'){
+ const el=$('authMessage');if(!el)return;
+ if(!msg){el.classList.add('hidden');el.innerHTML='';el.className='kg-auth-msg hidden';return;}
+ el.className='kg-auth-msg '+(type==='ok'?'ok':'err');
+ el.innerHTML=`<span style="flex-shrink:0;display:inline-flex">${getUiIcon(type==='ok'?'check':'alert','kg-icon-sm')}</span><span>${safe(msg)}</span>`;
+ el.classList.remove('hidden');
+}
+function togglePasswordField(inputId,btn){
+ const inp=$(inputId);if(!inp||!btn)return;
+ const show=inp.type==='password';
+ inp.type=show?'text':'password';
+ btn.setAttribute('aria-label',show?'Hide password':'Show password');
+ btn.innerHTML=getUiIcon(show?'eyeOff':'eye','kg-icon-sm');
+}
+function updateSignupUtmeReadout(){
+ const val=Number($('signupTargetUtme')?.value||280);
+ if($('signupTargetLabel'))$('signupTargetLabel').textContent=val+' / 400';
+}
+function handleSignupUsernameInput(){
+ const hint=$('signupUsernameHint'),val=$('signupUsername')?.value||'';
+ if(!hint)return;
+ if(!val.trim()){hint.textContent='3–20 letters, numbers, or underscores.';hint.style.color='';return;}
+ if(!window.KGAuth)return;
+ const res=window.KGAuth.checkUsernameAvailabilityPure(loadAccountsList(),val);
+ hint.textContent=res.reason;
+ hint.style.color=res.available?'#22c55e':'#f87171';
+}
+function updateSignupPasswordMeter(){
+ const pw=$('signupPassword')?.value||'';
+ if(!window.KGAuth)return;
+ const res=window.KGAuth.evaluatePasswordStrength(pw);
+ const cls=res.score>=4?'on-strong':res.score===3?'on-good':res.score===2?'on-fair':res.score===1?'on-weak':'';
+ for(let i=1;i<=4;i++){
+  const bar=$('pwBar'+i);
+  if(bar){bar.className=i<=res.score?cls:'';}
+ }
+ const lbl=$('signupStrengthLabel');
+ if(lbl)lbl.textContent='Password strength: '+res.label;
+}
+function renderSignupAvatarOptions(){
+ const host=$('signupAvatarGrid');if(!host||!window.KGIcons)return;
+ const starterKeys=['avatar_bear','avatar_lion','avatar_owl','avatar_fox','class_science','class_physics','class_chemistry','class_master'];
+ const list=window.KGIcons.AVATAR_CATALOG.filter(a=>starterKeys.includes(a.key));
+ host.innerHTML=list.map(a=>{
+  const sel=signupAvatarKey===a.key;
+  return `<button type="button" class="kg-signup-av-btn ${sel?'selected':''}" onclick="selectSignupAvatar('${a.key}')" aria-pressed="${sel}"><span class="kg-signup-av-pic">${a.svg}</span><span>${safe(a.label)}</span></button>`;
+ }).join('');
+}
+function selectSignupAvatar(key){signupAvatarKey=key||'avatar_bear';renderSignupAvatarOptions();}
+function renderSavedAccountsList(){
+ const wrap=$('authSavedAccounts'),listEl=$('authSavedAccountsList');
+ if(!wrap||!listEl)return;
+ const accounts=loadAccountsList();
+ if(!accounts.length){wrap.classList.add('hidden');listEl.innerHTML='';return;}
+ wrap.classList.remove('hidden');
+ listEl.innerHTML=accounts.slice(0,4).map(a=>{
+  const avHtml=window.KGIcons?window.KGIcons.renderAvatarHtml(a.avatar_key||'avatar_bear','',''):getUiIcon('profile');
+  return `<button type="button" class="kg-auth-saved-btn" onclick="prefillLoginAccount('${safe(a.username)}')"><span class="kg-auth-saved-left"><span class="kg-auth-saved-av">${avHtml}</span><span><b style="display:block;font-size:13px">${safe(a.full_name)}</b><span class="small" style="color:#b8c7de">@${safe(a.username)} · Target ${safe(a.target_utme||280)}</span></span></span><span class="small" style="color:#f0d58d;font-weight:700">Use account</span></button>`;
+ }).join('');
+}
+function prefillLoginAccount(username){
+ switchAuthMode('login');
+ if($('loginIdentifier'))$('loginIdentifier').value=username||'';
+ if($('loginPassword'))$('loginPassword').focus();
+}
+function switchAuthMode(mode='login'){
+ authMode=mode;
+ showAuthMessage('');
+ $('loginPanel')?.classList.toggle('hidden',mode!=='login');
+ $('signupPanel')?.classList.toggle('hidden',mode!=='signup');
+ $('resetPanel')?.classList.toggle('hidden',mode!=='reset');
+ const tL=$('tabLogin'),tS=$('tabSignup');
+ if(tL){tL.classList.toggle('active',mode==='login');tL.setAttribute('aria-selected',mode==='login'?'true':'false');}
+ if(tS){tS.classList.toggle('active',mode==='signup');tS.setAttribute('aria-selected',mode==='signup'?'true':'false');}
+ if(mode==='signup'){
+  const guestAttempts=readRawJson(KG_ATTEMPTS_KEY,[]);
+  const hasGuest=Array.isArray(guestAttempts)&&guestAttempts.length>0;
+  $('importGuestProgressWrap')?.classList.toggle('hidden',!hasGuest);
+  renderSignupAvatarOptions();
+  updateSignupUtmeReadout();
+ }
+}
+function copyGuestDataToAccount(accountId){
+ if(!window.KGAuth||!accountId||accountId==='local-student')return;
+ const keys=[KG_ATTEMPTS_KEY,KG_BOOKMARKS_KEY,KG_WRONG_KEY,KG_DAILY_KEY,KG_VAULT_KEY,KG_ACTIVITY_KEY];
+ keys.forEach(k=>{
+  const guestVal=readRawJson(k,null);
+  if(guestVal!==null){
+   writeRawJson(window.KGAuth.storageKeyForUser(k,accountId),guestVal);
+  }
+ });
+}
+function enterAuthenticatedWorkspace(account,remember=true){
+ activeAccount=account;
+ if(account&&account.id!=='local-student'){
+  saveActiveSession({account,signedInAt:new Date().toISOString()},remember);
+ }
+ profile=loadLocalProfile();
+ if(account){
+  profile.full_name=account.full_name||profile.full_name;
+  profile.username=account.username||profile.username;
+  profile.email=account.email||profile.email||'';
+  if(account.avatar_key&&profile.avatar_key!=='custom_upload')profile.avatar_key=account.avatar_key;
+  profile.membership_type=account.id==='local-student'?'Guest':'Student';
+  saveLocalProfile(profile);
+  const v=getVault();
+  if(account.target_utme&&(!readLocalJson(KG_VAULT_KEY,null)||v.targetUtme===280)){
+   v.targetUtme=account.target_utme;
+   saveVault(v);
+  }
+ }
+ selectedAvatarKey=profile.avatar_key||'avatar_bear';
+ route();
+}
+function enterGuestMode(){
+ activeAccount={id:'local-student',full_name:'Guest Student',username:'guest',email:'',role:'student',membership_type:'Guest',avatar_key:'avatar_bear'};
+ saveActiveSession({account:activeAccount,signedInAt:new Date().toISOString()},false);
+ if(window.KGSound)window.KGSound.playSound('click');
+ enterAuthenticatedWorkspace(activeAccount,false);
+}
+function openAuthFromGuest(){
+ if(active)return showToast('Please finish or exit your active examination first.');
+ signOut('signup');
+}
+async function handleLoginSubmit(){
+ if(!window.KGAuth)return;
+ showAuthMessage('');
+ const identifier=$('loginIdentifier')?.value||'';
+ const password=$('loginPassword')?.value||'';
+ const remember=$('rememberMeCheck')?$('rememberMeCheck').checked:true;
+ const res=await window.KGAuth.authenticateAccountPure(loadAccountsList(),{identifier,password});
+ if(!res.ok){showAuthMessage(res.error,'err');return;}
+ saveAccountsList(res.accounts);
+ if(window.KGSound)window.KGSound.playSound('unlock');
+ enterAuthenticatedWorkspace(res.account,remember);
+}
+async function handleSignupSubmit(){
+ if(!window.KGAuth)return;
+ showAuthMessage('');
+ const fullName=$('signupName')?.value||'';
+ const username=$('signupUsername')?.value||'';
+ const email=$('signupEmail')?.value||'';
+ const password=$('signupPassword')?.value||'';
+ const confirmPassword=$('signupConfirm')?.value||'';
+ const targetUtme=Number($('signupTargetUtme')?.value||280);
+ const res=await window.KGAuth.registerAccountPure(loadAccountsList(),{
+  fullName,username,email,password,confirmPassword,targetUtme,avatarKey:signupAvatarKey
+ });
+ if(!res.ok){showAuthMessage(res.error,'err');return;}
+ saveAccountsList(res.accounts);
+ const shouldImport=!$('importGuestProgressWrap')?.classList.contains('hidden')&&$('importGuestProgressCheck')?.checked;
+ if(shouldImport)copyGuestDataToAccount(res.account.id);
+ if(window.KGSound)window.KGSound.playSound('claim');
+ enterAuthenticatedWorkspace(res.account,true);
+}
+async function handleResetPasswordSubmit(){
+ if(!window.KGAuth)return;
+ showAuthMessage('');
+ const username=$('resetUsername')?.value||'';
+ const email=$('resetEmail')?.value||'';
+ const newPassword=$('resetPassword')?.value||'';
+ const confirmPassword=$('resetConfirm')?.value||'';
+ const res=await window.KGAuth.resetPasswordPure(loadAccountsList(),{username,email,newPassword,confirmPassword});
+ if(!res.ok){showAuthMessage(res.error,'err');return;}
+ saveAccountsList(res.accounts);
+ if($('resetPassword'))$('resetPassword').value='';
+ if($('resetConfirm'))$('resetConfirm').value='';
+ switchAuthMode('login');
+ if($('loginIdentifier'))$('loginIdentifier').value=res.account.username;
+ showAuthMessage('Password updated for @'+res.account.username+'. Sign in with your new password.','ok');
+}
+function signOut(initialAuthMode='login'){
+ if(active)return showToast('Exit or submit your current examination before signing out.');
+ stopArcadeTimer();
+ arcadeState=null;
+ activeAccount=null;
+ profile=null;
+ saveActiveSession(null);
+ if(sb?.auth){try{sb.auth.signOut()}catch(e){}}
+ if($('profileScreen'))$('profileScreen').classList.add('hidden');
+ document.body.style.overflow='';
+ $('studentApp')?.classList.add('hidden');
+ $('whoChipBtn')?.classList.add('hidden');
+ $('authGate')?.classList.remove('hidden');
+ renderSavedAccountsList();
+ switchAuthMode(initialAuthMode);
+ if($('loginPassword'))$('loginPassword').value='';
+ showAuthMessage('You have signed out cleanly.','ok');
+}
+function signOutFromProfile(){
+ if(isGuestSession()){openAuthFromGuest();return;}
+ signOut('login');
+}
 function init(){
  if(window.supabase&&SUPABASE_URL.startsWith('https://')&&!SUPABASE_URL.includes('ADD_')&&!SUPABASE_ANON_KEY.includes('ADD_')){
   try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}catch(e){sb=null}
  }
- profile=loadLocalProfile();
- selectedAvatarKey=profile.avatar_key||'avatar_bear';
  mountStaticIcons();
+ renderSignupAvatarOptions();
+ renderSavedAccountsList();
+ const params=new URLSearchParams(location.search);
+ if(params.get('autostart')==='1'){
+  enterGuestMode();
+  return;
+ }
+ const savedSession=loadSavedSession();
+ if(savedSession?.account){
+  enterAuthenticatedWorkspace(savedSession.account,true);
+  return;
+ }
  route();
 }
 function route(){
  ['collectorApp','adminApp'].forEach(x=>$(x)?.classList.add('hidden'));
  if($('profileScreen'))$('profileScreen').classList.add('hidden');
  document.body.style.overflow='';
- syncHeaderIdentity();
  syncSoundButton();
+ if(!activeAccount){
+  $('studentApp')?.classList.add('hidden');
+  $('whoChipBtn')?.classList.add('hidden');
+  $('authGate')?.classList.remove('hidden');
+  renderSavedAccountsList();
+  switchAuthMode(authMode||'login');
+  return;
+ }
+ $('authGate')?.classList.add('hidden');
+ $('whoChipBtn')?.classList.remove('hidden');
+ syncHeaderIdentity();
  $('studentApp').classList.remove('hidden');
  $('greeting').textContent='Welcome, '+(profile.full_name||profile.username||'Student');
- const membership=$('membership');if(membership)membership.textContent=profile.membership_type||'Free';
+ const membership=$('membership');if(membership)membership.textContent=isGuestSession()?'GUEST':'STUDENT';
+ $('guestUpgradeBtn')?.classList.toggle('hidden',!isGuestSession());
  $('studentTabs').classList.remove('hidden');
  document.querySelectorAll('#studentApp .studentpage').forEach(x=>x.classList.add('hidden'));
  $('student-home').classList.remove('hidden');
@@ -875,6 +1316,7 @@ function updateUtmeTarget(val){
  const v=getVault();
  v.targetUtme=Math.min(400,Math.max(120,Number(val)||280));
  saveVault(v);
+ updateStoredAccountFields({target_utme:v.targetUtme});
  loadStudent();
  showToast('UTME target updated to '+v.targetUtme+' / 400.');
 }
@@ -913,10 +1355,10 @@ function loadStudent(){
   :{streak:(window.KGStudy?window.KGStudy.computeStudyStreak(attempts):0),shieldUsed:false};
  if(streakRes.shieldUsed&&(vault.powerups?.streak_shield||0)>0){
   try{
-   if(localStorage.getItem(KG_SHIELD_DAY_KEY)!==todayDateKey()){
+   if(localStorage.getItem(scopedKey(KG_SHIELD_DAY_KEY))!==todayDateKey()){
     vault.powerups.streak_shield=Math.max(0,vault.powerups.streak_shield-1);
     vault=saveVault(vault);
-    localStorage.setItem(KG_SHIELD_DAY_KEY,todayDateKey());
+    localStorage.setItem(scopedKey(KG_SHIELD_DAY_KEY),todayDateKey());
    }
   }catch(e){}
  }
@@ -1472,6 +1914,7 @@ async function startDailyExam(){
 function saveProfile(){
  const full_name=$('profileName').value.trim();if(!full_name)return showToast('Full name cannot be empty.');
  profile.full_name=full_name;saveLocalProfile(profile);
+ updateStoredAccountFields({full_name});
  $('greeting').textContent='Welcome, '+full_name;
  $('who').textContent=profile.username||full_name;
  if($('profileHeroName'))$('profileHeroName').textContent=full_name;
@@ -1481,7 +1924,13 @@ function saveUsername(){
  const field=$('profileUsername');if(!field)return;
  const username=field.value.trim().toLowerCase();
  if(!/^[a-z0-9_]{3,20}$/.test(username))return showToast('Username must contain 3–20 letters, numbers or underscores.');
+ if(!isGuestSession()){
+  const others=loadAccountsList().filter(a=>a.id!==activeAccount.id);
+  const avail=window.KGAuth?window.KGAuth.checkUsernameAvailabilityPure(others,username):{available:true};
+  if(!avail.available)return showToast(avail.reason);
+ }
  profile.username=username;saveLocalProfile(profile);
+ updateStoredAccountFields({username});
  $('profileUsername').value=profile.username;
  $('who').textContent=profile.username;
  if($('profileHeroUsername'))$('profileHeroUsername').textContent='@'+profile.username;
@@ -1955,7 +2404,7 @@ function setMyAvatar(key){
  if(key!=='custom_upload'&&!entry)return showToast('That avatar selection is not valid.');
  if(entry?.rare&&!v.unlockedItems.includes(entry.key)){closeProfileScreen();openVaultScreen();return;}
  if(key==='custom_upload'&&!profile?.custom_avatar_data)return showToast('Upload a custom photo first.');
- selectedAvatarKey=key;profile.avatar_key=key;saveLocalProfile(profile);renderAvatarPicker();
+ selectedAvatarKey=key;profile.avatar_key=key;saveLocalProfile(profile);updateStoredAccountFields({avatar_key:key});renderAvatarPicker();
  const status=$('avatarStatus');if(status)status.textContent='Avatar saved to your profile.';
  showToast('Your avatar has been saved.');
 }
@@ -2116,12 +2565,20 @@ function openMyProfile(){
  const vault=getVault();
  const wallet=window.KGVault?window.KGVault.computePointsWallet(analytics.totalPoints||0,vault):{available:analytics.totalPoints||0,lifetimeEarned:analytics.totalPoints||0};
  const rank=window.KGVault?window.KGVault.computeScholarRank(wallet.lifetimeEarned):{title:'Fresh Candidate',badge:'Tier I'};
+ const soBtn=$('profileSignOutBtn');
+ if(soBtn){
+  soBtn.innerHTML=getUiIcon(isGuestSession()?'logIn':'logOut','kg-icon-sm')+(isGuestSession()?' Sign In / Register':' Sign Out');
+  soBtn.className=(isGuestSession()?'good':'danger')+' kg-inline-icon';
+ }
  $('profileHeroAvatar').innerHTML=renderUserAvatarHtml(selectedAvatarKey,profile?.custom_avatar_data);
  $('profileHeroName').textContent=profile?.full_name||'Student';
  $('profileHeroUsername').textContent='@'+(profile?.username||'student');
  $('profileHeroStatus').textContent=avatarDetails(selectedAvatarKey).label+' · '+rank.title+' ('+rank.badge+')';
  $('profileStatGrid').innerHTML=`<div class="profile-stat"><span class="small muted">Wallet balance</span><b>${wallet.available||0} pts</b></div><div class="profile-stat"><span class="small muted">Scholar rank</span><b>${safe(rank.title)}</b></div><div class="profile-stat"><span class="small muted">Competition rank</span><b id="profileCompetitionRank">Loading…</b></div>`;
- $('profileStatGrid').insertAdjacentHTML('afterend',`<div class="social-section hof-profile-card" id="profileHallOfFame"><div class="hof-profile-rank-icon">${getUiIcon('compete','kg-icon-lg')}</div><h3>Hall of Fame standing</h3><p class="small muted">Loading your results…</p></div>`);
+ const acctInfo=isGuestSession()
+  ?`<div class="social-section between"><div><h3 style="margin:0 0 4px">Guest Session</h3><p class="small muted" style="margin:0">Create an account or sign in to protect your progress under your own profile.</p></div><button type="button" class="kg-inline-icon" onclick="openAuthFromGuest()">${getUiIcon('userPlus','kg-icon-sm')} Create Account</button></div>`
+  :`<div class="social-section between"><div><h3 style="margin:0 0 4px">Account &amp; Security</h3><p class="small muted" style="margin:0">Signed in as <b>@${safe(profile?.username)}</b> · ${safe(activeAccount?.email||profile?.email||'')}</p></div><button type="button" class="secondary kg-inline-icon" onclick="signOut('login')">${getUiIcon('logOut','kg-icon-sm')} Switch Account</button></div>`;
+ $('profileStatGrid').insertAdjacentHTML('afterend',acctInfo+`<div class="social-section hof-profile-card" id="profileHallOfFame"><div class="hof-profile-rank-icon">${getUiIcon('compete','kg-icon-lg')}</div><h3>Hall of Fame standing</h3><p class="small muted">Loading your results…</p></div>`);
  $('profileEditArea').innerHTML=`<div class="social-section profile-edit"><h3>Edit profile</h3><label>Username</label><input id="profileUsername" maxlength="20" autocomplete="username" value="${safe(profile?.username||'')}"><button class="secondary" onclick="saveUsername()">Save username</button><label>Full name</label><input id="profileName" value="${safe(profile?.full_name||'')}"><button onclick="saveProfile()">Save profile</button><div class="social-section"><h3 class="kg-inline-icon">${getUiIcon('crown')} Avatar frames</h3><p class="small muted">Unlock glowing profile rings from the Rewards Vault and equip one here.</p><div id="profileFramePicker" class="kg-filter-bar"></div><h3 class="kg-inline-icon" style="margin-top:16px">${getUiIcon('sparkles')} Choose your avatar</h3><p class="small muted">Select a study class badge, an animal companion like Scholar Bear, a rare Vault avatar, or upload your own portrait photo.</p><div class="avatar-upload-bar"><label class="kg-upload-btn" for="avatarUploadInput">${getUiIcon('upload','kg-icon-sm')} Upload profile photo</label><input id="avatarUploadInput" type="file" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)"><span class="small muted">Square cropped automatically &amp; saved to your gallery.</span></div><div id="avatarCategoryFilters" class="kg-filter-bar" role="group" aria-label="Filter avatars by category"><button type="button" class="kg-filter-btn active" onclick="setAvatarCategory('all')">All</button><button type="button" class="kg-filter-btn" onclick="setAvatarCategory('animals')">Animals</button><button type="button" class="kg-filter-btn" onclick="setAvatarCategory('classes')">Study Classes</button></div><div id="avatarPicker" class="avatar-picker-grid"></div><p id="avatarStatus" class="small muted" aria-live="polite"></p></div></div>`;
  avatarCategoryFilter='all';
  loadMyAvatar();renderProfileGallery();loadProfileHallOfFame();syncSoundButton();
